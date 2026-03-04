@@ -176,6 +176,18 @@ Start animating.
 startAnimating(size, message) // plus other parameters as in initializer.
 ```
 
+Avec bouton d'action optionnel.
+
+```swift
+startAnimating(
+    message: "Upload en cours...",
+    actionButtonTitle: "Annuler",
+    actionButtonHandler: { [weak self] in
+        self?.stopAnimating()
+    }
+)
+```
+
 Stop animating.
 
 ```swift
@@ -194,6 +206,20 @@ Start animating.
 
 ```swift
 let activityData = ActivityData()
+
+NVActivityIndicatorPresenter.sharedInstance.startAnimating(activityData)
+```
+
+Avec bouton d'action optionnel.
+
+```swift
+let activityData = ActivityData(
+    message: "Téléchargement...",
+    actionButtonTitle: "Annuler",
+    actionButtonHandler: {
+        print("Action tapped")
+    }
+)
 
 NVActivityIndicatorPresenter.sharedInstance.startAnimating(activityData)
 ```

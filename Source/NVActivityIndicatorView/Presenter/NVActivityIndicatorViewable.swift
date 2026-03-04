@@ -52,6 +52,12 @@ public extension NVActivityIndicatorViewable where Self: UIViewController {
      - parameter padding:              padding of activity indicator view.
      - parameter displayTimeThreshold: display time threshold to actually display UI blocker.
      - parameter minimumDisplayTime:   minimum display time of UI blocker.
+     - parameter actionButtonTitle:    title of action button displayed under message.
+     - parameter actionButtonFont:     font of action button.
+     - parameter actionButtonTitleColor: color of action button title.
+     - parameter actionButtonBackgroundColor: background color of action button.
+     - parameter actionButtonSpacing:  spacing between message and action button.
+     - parameter actionButtonHandler:  action triggered when the action button is tapped.
      - parameter fadeInAnimation:      fade in animation.
      */
     func startAnimating(
@@ -65,6 +71,12 @@ public extension NVActivityIndicatorViewable where Self: UIViewController {
         minimumDisplayTime: Int? = nil,
         backgroundColor: UIColor? = nil,
         textColor: UIColor? = nil,
+        actionButtonTitle: String? = nil,
+        actionButtonFont: UIFont? = nil,
+        actionButtonTitleColor: UIColor? = nil,
+        actionButtonBackgroundColor: UIColor? = nil,
+        actionButtonSpacing: CGFloat? = nil,
+        actionButtonHandler: (() -> Void)? = nil,
         fadeInAnimation: FadeInAnimation? = NVActivityIndicatorView.DEFAULT_FADE_IN_ANIMATION) {
         let activityData = ActivityData(size: size,
                                         message: message,
@@ -75,7 +87,13 @@ public extension NVActivityIndicatorViewable where Self: UIViewController {
                                         displayTimeThreshold: displayTimeThreshold,
                                         minimumDisplayTime: minimumDisplayTime,
                                         backgroundColor: backgroundColor,
-                                        textColor: textColor)
+                                        textColor: textColor,
+                                        actionButtonTitle: actionButtonTitle,
+                                        actionButtonFont: actionButtonFont,
+                                        actionButtonTitleColor: actionButtonTitleColor,
+                                        actionButtonBackgroundColor: actionButtonBackgroundColor,
+                                        actionButtonSpacing: actionButtonSpacing,
+                                        actionButtonHandler: actionButtonHandler)
 
         NVActivityIndicatorPresenter.sharedInstance.startAnimating(activityData, fadeInAnimation)
     }

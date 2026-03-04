@@ -50,6 +50,24 @@ public final class ActivityData {
     /// Color of text.
     let textColor: UIColor
 
+    /// Title of action button displayed under message.
+    let actionButtonTitle: String?
+
+    /// Font of action button.
+    let actionButtonFont: UIFont
+
+    /// Color of action button title.
+    let actionButtonTitleColor: UIColor
+
+    /// Background color of action button.
+    let actionButtonBackgroundColor: UIColor
+
+    /// Action button spacing to message label.
+    let actionButtonSpacing: CGFloat
+
+    /// Action triggered when the action button is tapped.
+    let actionButtonHandler: (() -> Void)?
+
     /// Padding of activity indicator view.
     let padding: CGFloat
 
@@ -77,6 +95,12 @@ public final class ActivityData {
      - parameter displayTimeThreshold: display time threshold to actually display UI blocker.
      - parameter minimumDisplayTime:   minimum display time of UI blocker.
      - parameter textColor:            color of the text below the activity indicator view. Will match color parameter if not set, otherwise DEFAULT_TEXT_COLOR if color is not set.
+     - parameter actionButtonTitle:    title of action button displayed under message.
+     - parameter actionButtonFont:     font of action button.
+     - parameter actionButtonTitleColor: color of action button title.
+     - parameter actionButtonBackgroundColor: background color of action button.
+     - parameter actionButtonSpacing:  spacing between message and action button.
+     - parameter actionButtonHandler:  action triggered when the action button is tapped.
 
      - returns: The information package used to display UI blocker.
      */
@@ -90,7 +114,13 @@ public final class ActivityData {
                 displayTimeThreshold: Int? = nil,
                 minimumDisplayTime: Int? = nil,
                 backgroundColor: UIColor? = nil,
-                textColor: UIColor? = nil) {
+                textColor: UIColor? = nil,
+                actionButtonTitle: String? = nil,
+                actionButtonFont: UIFont? = nil,
+                actionButtonTitleColor: UIColor? = nil,
+                actionButtonBackgroundColor: UIColor? = nil,
+                actionButtonSpacing: CGFloat? = nil,
+                actionButtonHandler: (() -> Void)? = nil) {
         self.size = size ?? NVActivityIndicatorView.DEFAULT_BLOCKER_SIZE
         self.message = message ?? NVActivityIndicatorView.DEFAULT_BLOCKER_MESSAGE
         self.messageFont = messageFont ?? NVActivityIndicatorView.DEFAULT_BLOCKER_MESSAGE_FONT
@@ -102,6 +132,12 @@ public final class ActivityData {
         self.minimumDisplayTime = minimumDisplayTime ?? NVActivityIndicatorView.DEFAULT_BLOCKER_MINIMUM_DISPLAY_TIME
         self.backgroundColor = backgroundColor ?? NVActivityIndicatorView.DEFAULT_BLOCKER_BACKGROUND_COLOR
         self.textColor = textColor ?? color ?? NVActivityIndicatorView.DEFAULT_TEXT_COLOR
+        self.actionButtonTitle = actionButtonTitle
+        self.actionButtonFont = actionButtonFont ?? .boldSystemFont(ofSize: 17)
+        self.actionButtonTitleColor = actionButtonTitleColor ?? self.textColor
+        self.actionButtonBackgroundColor = actionButtonBackgroundColor ?? .clear
+        self.actionButtonSpacing = actionButtonSpacing ?? 12
+        self.actionButtonHandler = actionButtonHandler
     }
 }
 
@@ -210,6 +246,14 @@ public final class NVActivityIndicatorPresenter {
 
         return label
     }()
+    private let actionButton: UIButton = {
+        let button = UIButton(type: .system)
+
+        button.translatesAutoresizingMaskIntoConstraints = false
+
+        return button
+    }()
+    private var actionButtonHandler: (() -> Void)?
 
     fileprivate var state: State = .stopped
     fileprivate var data: ActivityData? // Shared activity data across states
@@ -223,7 +267,9 @@ public final class NVActivityIndicatorPresenter {
     /// Current status of animation, read-only.
     public var isAnimating: Bool { return state == .animating || state == .waitingToStop }
 
-    private init() {}
+    private init() {
+        actionButton.addTarget(self, action: #selector(actionButtonTapped), for: .touchUpInside)
+    }
 
     // MARK: - Public interface
 
@@ -254,6 +300,10 @@ public final class NVActivityIndicatorPresenter {
         waitingToStartGroup.notify(queue: DispatchQueue.main) {
             self.messageLabel.text = message
         }
+    }
+
+    @objc private func actionButtonTapped() {
+        actionButtonHandler?()
     }
 
     // MARK: - Helpers
@@ -288,6 +338,15 @@ public final class NVActivityIndicatorPresenter {
         messageLabel.textColor = activityData.textColor
         messageLabel.text = activityData.message
         containerView.addSubview(messageLabel)
+        actionButton.setTitle(activityData.actionButtonTitle, for: .normal)
+        actionButton.titleLabel?.font = activityData.actionButtonFont
+        actionButton.setTitleColor(activityData.actionButtonTitleColor, for: .normal)
+        actionButton.backgroundColor = activityData.actionButtonBackgroundColor
+        actionButton.contentEdgeInsets = UIEdgeInsets(top: 10, left: 16, bottom: 10, right: 16)
+        actionButton.layer.cornerRadius = 8
+        actionButton.isHidden = activityData.actionButtonTitle?.isEmpty ?? true
+        actionButtonHandler = activityData.actionButtonHandler
+        containerView.addSubview(actionButton)
 
         // Add constraints for `messageLabel`.
         ({
@@ -301,6 +360,16 @@ public final class NVActivityIndicatorPresenter {
 
             containerView.addConstraint(spacingConstraint)
             }())
+
+        // Add constraints for `actionButton`.
+        ({
+            let centerXConstraint = NSLayoutConstraint(item: actionButton, attribute: .centerX, relatedBy: .equal, toItem: containerView, attribute: .centerX, multiplier: 1, constant: 0)
+            containerView.addConstraint(centerXConstraint)
+        }())
+        ({
+            let spacingConstraint = NSLayoutConstraint(item: actionButton, attribute: .top, relatedBy: .equal, toItem: messageLabel, attribute: .bottom, multiplier: 1, constant: activityData.actionButtonSpacing)
+            containerView.addConstraint(spacingConstraint)
+        }())
 
         guard let keyWindow = UIApplication.shared.keyWindow else { return }
 
@@ -318,6 +387,8 @@ public final class NVActivityIndicatorPresenter {
     }
 
     fileprivate func hide(_ fadeOutAnimation: FadeOutAnimation?) {
+        actionButtonHandler = nil
+
         for window in UIApplication.shared.windows {
             for item in window.subviews
                 where item.restorationIdentifier == restorationIdentifier {

@@ -41,6 +41,11 @@ class ActivityDataTests: XCTestCase {
         XCTAssertEqual(activityData.displayTimeThreshold, NVActivityIndicatorView.DEFAULT_BLOCKER_DISPLAY_TIME_THRESHOLD)
         XCTAssertEqual(activityData.minimumDisplayTime, NVActivityIndicatorView.DEFAULT_BLOCKER_MINIMUM_DISPLAY_TIME)
         XCTAssertEqual(activityData.backgroundColor, NVActivityIndicatorView.DEFAULT_BLOCKER_BACKGROUND_COLOR)
+        XCTAssertNil(activityData.actionButtonTitle)
+        XCTAssertEqual(activityData.actionButtonTitleColor, NVActivityIndicatorView.DEFAULT_TEXT_COLOR)
+        XCTAssertEqual(activityData.actionButtonBackgroundColor, UIColor.clear)
+        XCTAssertEqual(activityData.actionButtonSpacing, 12)
+        XCTAssertNil(activityData.actionButtonHandler)
     }
 
     func testInitWithParams() {
@@ -54,6 +59,11 @@ class ActivityDataTests: XCTestCase {
         let minimumDisplayTime = 150
         let backgroundColor = UIColor.red
         let textColor = UIColor.purple
+        let actionButtonTitle = "Cancel"
+        let actionButtonFont = UIFont.systemFont(ofSize: 14, weight: .bold)
+        let actionButtonTitleColor = UIColor.yellow
+        let actionButtonBackgroundColor = UIColor.black
+        let actionButtonSpacing: CGFloat = 20
         let activityData = ActivityData(size: size,
                                         message: message,
                                         type: type,
@@ -62,7 +72,13 @@ class ActivityDataTests: XCTestCase {
                                         displayTimeThreshold: displayTimeThreshold,
                                         minimumDisplayTime: minimumDisplayTime,
                                         backgroundColor: backgroundColor,
-                                        textColor: textColor)
+                                        textColor: textColor,
+                                        actionButtonTitle: actionButtonTitle,
+                                        actionButtonFont: actionButtonFont,
+                                        actionButtonTitleColor: actionButtonTitleColor,
+                                        actionButtonBackgroundColor: actionButtonBackgroundColor,
+                                        actionButtonSpacing: actionButtonSpacing,
+                                        actionButtonHandler: {})
 
         XCTAssertEqual(activityData.size, size)
         XCTAssertEqual(activityData.message, message)
@@ -73,6 +89,12 @@ class ActivityDataTests: XCTestCase {
         XCTAssertEqual(activityData.minimumDisplayTime, minimumDisplayTime)
         XCTAssertEqual(activityData.backgroundColor, backgroundColor)
         XCTAssertEqual(activityData.textColor, textColor)
+        XCTAssertEqual(activityData.actionButtonTitle, actionButtonTitle)
+        XCTAssertEqual(activityData.actionButtonFont, actionButtonFont)
+        XCTAssertEqual(activityData.actionButtonTitleColor, actionButtonTitleColor)
+        XCTAssertEqual(activityData.actionButtonBackgroundColor, actionButtonBackgroundColor)
+        XCTAssertEqual(activityData.actionButtonSpacing, actionButtonSpacing)
+        XCTAssertNotNil(activityData.actionButtonHandler)
     }
 
     func testTextColorInitWithColor() {

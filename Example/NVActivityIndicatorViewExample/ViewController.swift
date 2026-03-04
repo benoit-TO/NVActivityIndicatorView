@@ -87,7 +87,16 @@ class ViewController: UIViewController, NVActivityIndicatorViewable {
         let selectedIndicatorIndex = sender.tag
         let indicatorType = presentingIndicatorTypes[selectedIndicatorIndex]
 
-        startAnimating(size, message: "Loading...", type: indicatorType, fadeInAnimation: nil)
+        startAnimating(size,
+                       message: "Loading...",
+                       type: indicatorType,
+                       actionButtonTitle: "Cancel",
+                       actionButtonTitleColor: .white,
+                       actionButtonBackgroundColor: UIColor(white: 1, alpha: 0.2),
+                       actionButtonHandler: { [weak self] in
+                            self?.stopAnimating(nil)
+                       },
+                       fadeInAnimation: nil)
 
         DispatchQueue.main.asyncAfter(deadline: DispatchTime.now() + 1.5) {
             NVActivityIndicatorPresenter.sharedInstance.setMessage("Authenticating...")
