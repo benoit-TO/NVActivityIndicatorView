@@ -188,6 +188,31 @@ startAnimating(
 )
 ```
 
+Configurer le délai global d'apparition du bouton d'action (en millisecondes).
+
+```swift
+NVActivityIndicatorView.DEFAULT_BLOCKER_ACTION_BUTTON_DELAY = 3000
+```
+
+Configurer le délai d'inactivité avant reset du timer pour un même `tag` (en millisecondes).
+
+```swift
+NVActivityIndicatorView.DEFAULT_BLOCKER_ACTION_BUTTON_TAG_RESET_DELAY = 25
+```
+
+Utiliser un `tag` pour conserver le timer entre requêtes similaires.
+
+```swift
+startAnimating(
+    message: "Activité monnayeur",
+    actionButtonTitle: "Annuler l'action",
+    actionButtonHandler: { [weak self] in
+        self?.stopAnimating()
+    },
+    tag: 1
+)
+```
+
 Stop animating.
 
 ```swift
@@ -218,7 +243,8 @@ let activityData = ActivityData(
     actionButtonTitle: "Annuler",
     actionButtonHandler: {
         print("Action tapped")
-    }
+    },
+    tag: 1
 )
 
 NVActivityIndicatorPresenter.sharedInstance.startAnimating(activityData)

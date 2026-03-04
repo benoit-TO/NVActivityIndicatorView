@@ -58,6 +58,7 @@ public extension NVActivityIndicatorViewable where Self: UIViewController {
      - parameter actionButtonBackgroundColor: background color of action button.
      - parameter actionButtonSpacing:  spacing between message and action button.
      - parameter actionButtonHandler:  action triggered when the action button is tapped.
+     - parameter tag:                  tag used to identify similar requests.
      - parameter fadeInAnimation:      fade in animation.
      */
     func startAnimating(
@@ -77,6 +78,7 @@ public extension NVActivityIndicatorViewable where Self: UIViewController {
         actionButtonBackgroundColor: UIColor? = nil,
         actionButtonSpacing: CGFloat? = nil,
         actionButtonHandler: (() -> Void)? = nil,
+        tag: Int? = nil,
         fadeInAnimation: FadeInAnimation? = NVActivityIndicatorView.DEFAULT_FADE_IN_ANIMATION) {
         let activityData = ActivityData(size: size,
                                         message: message,
@@ -93,7 +95,8 @@ public extension NVActivityIndicatorViewable where Self: UIViewController {
                                         actionButtonTitleColor: actionButtonTitleColor,
                                         actionButtonBackgroundColor: actionButtonBackgroundColor,
                                         actionButtonSpacing: actionButtonSpacing,
-                                        actionButtonHandler: actionButtonHandler)
+                                        actionButtonHandler: actionButtonHandler,
+                                        tag: tag)
 
         NVActivityIndicatorPresenter.sharedInstance.startAnimating(activityData, fadeInAnimation)
     }

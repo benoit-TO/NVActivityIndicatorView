@@ -46,6 +46,7 @@ class ActivityDataTests: XCTestCase {
         XCTAssertEqual(activityData.actionButtonBackgroundColor, UIColor.clear)
         XCTAssertEqual(activityData.actionButtonSpacing, 12)
         XCTAssertNil(activityData.actionButtonHandler)
+        XCTAssertNil(activityData.tag)
     }
 
     func testInitWithParams() {
@@ -64,6 +65,7 @@ class ActivityDataTests: XCTestCase {
         let actionButtonTitleColor = UIColor.yellow
         let actionButtonBackgroundColor = UIColor.black
         let actionButtonSpacing: CGFloat = 20
+        let tag = 1
         let activityData = ActivityData(size: size,
                                         message: message,
                                         type: type,
@@ -78,7 +80,8 @@ class ActivityDataTests: XCTestCase {
                                         actionButtonTitleColor: actionButtonTitleColor,
                                         actionButtonBackgroundColor: actionButtonBackgroundColor,
                                         actionButtonSpacing: actionButtonSpacing,
-                                        actionButtonHandler: {})
+                                        actionButtonHandler: {},
+                                        tag: tag)
 
         XCTAssertEqual(activityData.size, size)
         XCTAssertEqual(activityData.message, message)
@@ -95,6 +98,7 @@ class ActivityDataTests: XCTestCase {
         XCTAssertEqual(activityData.actionButtonBackgroundColor, actionButtonBackgroundColor)
         XCTAssertEqual(activityData.actionButtonSpacing, actionButtonSpacing)
         XCTAssertNotNil(activityData.actionButtonHandler)
+        XCTAssertEqual(activityData.tag, tag)
     }
 
     func testTextColorInitWithColor() {

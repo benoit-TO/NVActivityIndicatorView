@@ -68,6 +68,9 @@ public final class ActivityData {
     /// Action triggered when the action button is tapped.
     let actionButtonHandler: (() -> Void)?
 
+    /// Tag used to identify similar requests.
+    let tag: Int?
+
     /// Padding of activity indicator view.
     let padding: CGFloat
 
@@ -101,6 +104,7 @@ public final class ActivityData {
      - parameter actionButtonBackgroundColor: background color of action button.
      - parameter actionButtonSpacing:  spacing between message and action button.
      - parameter actionButtonHandler:  action triggered when the action button is tapped.
+     - parameter tag:                  tag used to identify similar requests.
 
      - returns: The information package used to display UI blocker.
      */
@@ -120,7 +124,8 @@ public final class ActivityData {
                 actionButtonTitleColor: UIColor? = nil,
                 actionButtonBackgroundColor: UIColor? = nil,
                 actionButtonSpacing: CGFloat? = nil,
-                actionButtonHandler: (() -> Void)? = nil) {
+                actionButtonHandler: (() -> Void)? = nil,
+                tag: Int? = nil) {
         self.size = size ?? NVActivityIndicatorView.DEFAULT_BLOCKER_SIZE
         self.message = message ?? NVActivityIndicatorView.DEFAULT_BLOCKER_MESSAGE
         self.messageFont = messageFont ?? NVActivityIndicatorView.DEFAULT_BLOCKER_MESSAGE_FONT
@@ -138,6 +143,7 @@ public final class ActivityData {
         self.actionButtonBackgroundColor = actionButtonBackgroundColor ?? .clear
         self.actionButtonSpacing = actionButtonSpacing ?? 12
         self.actionButtonHandler = actionButtonHandler
+        self.tag = tag
     }
 }
 
@@ -254,6 +260,10 @@ public final class NVActivityIndicatorPresenter {
         return button
     }()
     private var actionButtonHandler: (() -> Void)?
+    private var actionButtonDisplayWorkItem: DispatchWorkItem?
+    private var activeRequestTag: Int?
+    private var actionButtonTagStartDates: [Int: Date] = [:]
+    private var actionButtonTagLastActivityDates: [Int: Date] = [:]
 
     fileprivate var state: State = .stopped
     fileprivate var data: ActivityData? // Shared activity data across states
@@ -344,8 +354,8 @@ public final class NVActivityIndicatorPresenter {
         actionButton.backgroundColor = activityData.actionButtonBackgroundColor
         actionButton.contentEdgeInsets = UIEdgeInsets(top: 10, left: 16, bottom: 10, right: 16)
         actionButton.layer.cornerRadius = 8
-        actionButton.isHidden = activityData.actionButtonTitle?.isEmpty ?? true
         actionButtonHandler = activityData.actionButtonHandler
+        scheduleActionButtonDisplay(for: activityData)
         containerView.addSubview(actionButton)
 
         // Add constraints for `messageLabel`.
@@ -387,6 +397,16 @@ public final class NVActivityIndicatorPresenter {
     }
 
     fileprivate func hide(_ fadeOutAnimation: FadeOutAnimation?) {
+        let now = Date()
+
+        if let activeRequestTag = activeRequestTag {
+            actionButtonTagLastActivityDates[activeRequestTag] = now
+            cleanupActionButtonTagState(now: now)
+        }
+
+        activeRequestTag = nil
+        actionButtonDisplayWorkItem?.cancel()
+        actionButtonDisplayWorkItem = nil
         actionButtonHandler = nil
 
         for window in UIApplication.shared.windows {
@@ -400,6 +420,68 @@ public final class NVActivityIndicatorPresenter {
                         item.removeFromSuperview()
                     }
             }
+        }
+    }
+
+    private func scheduleActionButtonDisplay(for activityData: ActivityData) {
+        let now = Date()
+        let actionButtonDisplayDelay = TimeInterval(NVActivityIndicatorView.DEFAULT_BLOCKER_ACTION_BUTTON_DELAY) / 1000
+
+        actionButtonDisplayWorkItem?.cancel()
+        actionButtonDisplayWorkItem = nil
+        activeRequestTag = activityData.tag
+
+        guard let actionButtonTitle = activityData.actionButtonTitle, !actionButtonTitle.isEmpty else {
+            actionButton.isHidden = true
+            if let activeRequestTag = activityData.tag {
+                actionButtonTagLastActivityDates[activeRequestTag] = now
+                cleanupActionButtonTagState(now: now)
+            }
+            return
+        }
+
+        let elapsedTime = elapsedActionButtonTime(for: activityData.tag, now: now, delay: actionButtonDisplayDelay)
+        let remainingDelay = max(0, actionButtonDisplayDelay - elapsedTime)
+
+        guard remainingDelay > 0 else {
+            actionButton.isHidden = false
+            return
+        }
+
+        actionButton.isHidden = true
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.actionButton.isHidden = false
+        }
+        actionButtonDisplayWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + remainingDelay, execute: workItem)
+    }
+
+    private func elapsedActionButtonTime(for tag: Int?, now: Date, delay: TimeInterval) -> TimeInterval {
+        guard let tag = tag else { return 0 }
+
+        cleanupActionButtonTagState(now: now)
+        let actionButtonTagResetDelay = TimeInterval(NVActivityIndicatorView.DEFAULT_BLOCKER_ACTION_BUTTON_TAG_RESET_DELAY) / 1000
+
+        if let lastActivityDate = actionButtonTagLastActivityDates[tag],
+           now.timeIntervalSince(lastActivityDate) > actionButtonTagResetDelay {
+            actionButtonTagStartDates[tag] = now
+        } else if actionButtonTagStartDates[tag] == nil {
+            actionButtonTagStartDates[tag] = now
+        }
+
+        actionButtonTagLastActivityDates[tag] = now
+        return now.timeIntervalSince(actionButtonTagStartDates[tag] ?? now)
+    }
+
+    private func cleanupActionButtonTagState(now: Date) {
+        let actionButtonTagResetDelay = TimeInterval(NVActivityIndicatorView.DEFAULT_BLOCKER_ACTION_BUTTON_TAG_RESET_DELAY) / 1000
+        let expiredTags = actionButtonTagLastActivityDates.compactMap { (tag, lastActivityDate) -> Int? in
+            return now.timeIntervalSince(lastActivityDate) > actionButtonTagResetDelay ? tag : nil
+        }
+
+        for expiredTag in expiredTags {
+            actionButtonTagLastActivityDates.removeValue(forKey: expiredTag)
+            actionButtonTagStartDates.removeValue(forKey: expiredTag)
         }
     }
 }

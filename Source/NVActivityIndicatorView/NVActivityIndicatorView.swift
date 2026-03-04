@@ -397,6 +397,12 @@ public final class NVActivityIndicatorView: UIView {
     /// Default background color of UI blocker. Default value is UIColor(red: 0, green: 0, blue: 0, alpha: 0.5)
     public static var DEFAULT_BLOCKER_BACKGROUND_COLOR = UIColor(red: 0, green: 0, blue: 0, alpha: 0.5)
 
+    /// Default delay before showing action button in UI blocker, in milliseconds. Default value is 3000 ms.
+    public static var DEFAULT_BLOCKER_ACTION_BUTTON_DELAY = 3000
+
+    /// Default inactivity delay before resetting action button timer for the same tag, in milliseconds. Default value is 25 ms.
+    public static var DEFAULT_BLOCKER_ACTION_BUTTON_TAG_RESET_DELAY = 25
+
     /// Default fade in animation.
     public static var DEFAULT_FADE_IN_ANIMATION: FadeInAnimation = { view in
         view.alpha = 0

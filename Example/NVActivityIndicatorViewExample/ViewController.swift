@@ -96,6 +96,7 @@ class ViewController: UIViewController, NVActivityIndicatorViewable {
                        actionButtonHandler: { [weak self] in
                             self?.stopAnimating(nil)
                        },
+                       tag: 1,
                        fadeInAnimation: nil)
 
         DispatchQueue.main.asyncAfter(deadline: DispatchTime.now() + 1.5) {
